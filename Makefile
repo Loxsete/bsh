@@ -1,29 +1,22 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -O2 -std=c11
-TARGET = bsh
-BIN_DIR = bin
+CC := gcc
+CFLAGS := -Wall -Wextra -O2 -std=c11 -m32 -static
+BIN_DIR := bin
 
 CMDS_SRC := $(wildcard cmds/*.c)
 CMDS := $(patsubst cmds/%.c,$(BIN_DIR)/%,$(CMDS_SRC))
 
-OBJS = main.o
+all: $(BIN_DIR) $(CMDS) bsh
 
-all: $(TARGET) $(CMDS)
+$(BIN_DIR):
+	mkdir -p $(BIN_DIR)
 
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $^
+bsh: main.c
+	$(CC) $(CFLAGS) -o $(BIN_DIR)/bsh main.c
 
-$(BIN_DIR)/%: cmds/%.c
-	@mkdir -p $(BIN_DIR)
+$(BIN_DIR)/%: cmds/%.c | $(BIN_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 clean:
-	rm -f $(TARGET) $(OBJS)
 	rm -rf $(BIN_DIR)
 
-install: all
-	install -m 755 $(TARGET) /usr/local/bin/
-	mkdir -p /usr/local/bin/cmds
-	install -m 755 $(CMDS) /usr/local/bin/cmds/
-
-.PHONY: all clean install
+.PHONY: all clean

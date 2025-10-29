@@ -1,4 +1,3 @@
-// main.c
 #define _GNU_SOURCE
 #define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
@@ -48,7 +47,7 @@ int main(void) {
     signal(SIGTTIN, SIG_IGN);
     signal(SIGTTOU, SIG_IGN);
 
-    if (!getenv("PATH")) setenv("PATH", "/bin:/usr/bin:/usr/local/bin", 1);
+    if (!getenv("PATH")) setenv("PATH", "/bin", 1);
     if (!getenv("HOME")) {
         struct passwd *pw = getpwuid(getuid());
         setenv("HOME", pw ? pw->pw_dir : "/", 1);
@@ -144,11 +143,7 @@ int main(void) {
                 if (in_fd == STDIN_FILENO) open("/dev/null", O_RDONLY);
             }
 
-            char pathbuf[PATH_MAX];
-            snprintf(pathbuf, sizeof(pathbuf), "./cmds/%s", argv[0]);
-            execv(pathbuf, argv);
             execvp(argv[0], argv);
-
             fprintf(stderr, "%s: command not found\n", argv[0]);
             _exit(127);
         }
