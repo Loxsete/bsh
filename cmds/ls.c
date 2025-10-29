@@ -1,16 +1,22 @@
-// ls.c
+#define _XOPEN_SOURCE 700
+#define _POSIX_C_SOURCE 200809L
+
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <dirent.h>
+#include <sys/types.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #include <time.h>
 #include <pwd.h>
 #include <grp.h>
+#include <limits.h>
 
 static void print_long(const char *path, const char *name) {
     struct stat st;
     char fullpath[PATH_MAX];
     snprintf(fullpath, sizeof(fullpath), "%s/%s", path, name);
-
     if (lstat(fullpath, &st) < 0) return;
 
     char mode[11];
@@ -55,11 +61,8 @@ int main(int argc, char **argv) {
     struct dirent *e;
     while ((e = readdir(d))) {
         if (e->d_name[0] == '.') continue;
-        if (long_format) {
-            print_long(path, e->d_name);
-        } else {
-            puts(e->d_name);
-        }
+        if (long_format) print_long(path, e->d_name);
+        else puts(e->d_name);
     }
     closedir(d);
     return 0;

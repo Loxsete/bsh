@@ -1,8 +1,11 @@
-# Makefile
 CC = gcc
 CFLAGS = -Wall -Wextra -O2 -std=c11
 TARGET = bsh
-CMDS = cmds/echo cmds/ls cmds/pwd cmds/help cmds/version
+BIN_DIR = bin
+
+CMDS_SRC := $(wildcard cmds/*.c)
+CMDS := $(patsubst cmds/%.c,$(BIN_DIR)/%,$(CMDS_SRC))
+
 OBJS = main.o
 
 all: $(TARGET) $(CMDS)
@@ -10,13 +13,13 @@ all: $(TARGET) $(CMDS)
 $(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) -o $@ $^
 
-cmds/%: %.c
-	@mkdir -p cmds
+$(BIN_DIR)/%: cmds/%.c
+	@mkdir -p $(BIN_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
 clean:
 	rm -f $(TARGET) $(OBJS)
-	rm -rf cmds
+	rm -rf $(BIN_DIR)
 
 install: all
 	install -m 755 $(TARGET) /usr/local/bin/
